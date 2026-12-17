@@ -1,0 +1,758 @@
+# Bannliste für den Anti-Slop-Checker
+#
+# Maschinenlesbare Ergänzung zu den Kapiteln 01 bis 08.
+# Jeder Eintrag verweist auf eine Regel-ID. Ein fertiger Checker liegt noch nicht bei.
+#
+# Felder je Eintrag:
+#   id       Regel-ID aus den Kapiteln (z. B. TX-01)
+#   schwere  KO | W | H  (siehe README.md)
+#   bereich  text = Ausgabetexte (Sprechtext, Posttext, Folientext, Arbeitsblatt)
+#            code = Quellcode von Videos, Grafiken und Seiten (Token-Linter)
+#   sprache  de | en | alle
+#   phrasen  Wortlaut, Groß-/Kleinschreibung egal, Treffer nur an Wortgrenzen
+#   muster   reguläre Ausdrücke in Python-Syntax (re), immer mit IGNORECASE und MULTILINE
+#   hinweis  optional: was ein Mensch beim Treffer prüfen soll
+#
+# Wichtig:
+# - Der Text-Checker prüft Ausgabetext. Vorher entfernt er Markdown-Struktur von
+#   Arbeitsdokumenten und Regieanweisungen in [eckigen Klammern].
+# - Ein Treffer ist ein Hinweis auf eine Stelle, kein Urteil. Treffer werden behoben
+#   oder im Projektstatus als "geprüft, kein Verstoß" begründet (09_pruefverfahren.md).
+# - Treffer nie durch Synonyme wegschreiben (Prinzip 8).
+
+version: 1
+stand: 2026-12-17
+
+eintraege:
+
+  # ───────────────────────── Text: Satzmuster ─────────────────────────
+
+  - id: TX-01
+    schwere: KO
+    bereich: text
+    sprache: de
+    muster:
+      - '\b(das|es|dies|er|sie)\s+ist\s+(doch\s+|einfach\s+|eben\s+)?kein(e|en|er|em)?\b[^.!?]{0,60}[.!?]\s*(das|es|dies|er|sie)\s+ist\b'
+      - '\bkein(e|en|er|em)?\b[^.!?]{1,50},\s*sondern\b'
+      - '\bes\s+geht\s+nicht\s+(um|darum)\b[^.!?]{0,80}\bsondern\b'
+      - '\bnicht\s+nur\b[^.!?]{0,80}\bsondern\s+auch\b'
+      - '\bmehr\s+als\s+nur\s+(ein|eine|einen)\b'
+      - '\bist\s+nicht\s+(einfach|bloß|nur)\s+(ein|eine)\b'
+      - '\bist\s+kein(e|en)?\s+\w+\s*[.]\s*(sondern|vielmehr)\b'
+    hinweis: Strohmann-Kontrast. Ausnahme nur für ein echtes, verbreitetes Missverständnis, einmal pro Stück.
+
+  - id: TX-01
+    schwere: KO
+    bereich: text
+    sprache: en
+    muster:
+      - '\b(it.?s|this\s+is|that.?s)\s+not\s+(just\s+|only\s+)?[^.!?]{1,50}[,;.—–-]\s*(it.?s|this\s+is|that.?s)\b'
+      - '\bnot\s+only\b[^.!?]{0,80}\bbut\s+(also\s+)?'
+      - '\bmore\s+than\s+just\s+a\b'
+
+  - id: TX-03
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - kennst du das
+      - kennen sie das
+      - wer kennt es nicht
+      - wer kennt das nicht
+      - hast du dich jemals gefragt
+      - hast du dich schon mal gefragt
+      - haben sie sich jemals gefragt
+      - stell dir vor
+      - stellen sie sich vor
+      - mal ehrlich
+    hinweis: Einstieg über eine konkrete Situation statt über eine rhetorische Frage.
+
+  - id: TX-03
+    schwere: W
+    bereich: text
+    sprache: en
+    phrasen:
+      - have you ever wondered
+      - imagine this
+      - picture this
+      - we've all been there
+
+  - id: TX-04
+    schwere: W
+    bereich: text
+    sprache: de
+    muster:
+      - '\b(die|das|der)\s+(eigentliche|wahre|wirkliche|entscheidende|spannende)\s+(frage|problem|geheimnis|schlüssel|punkt|trick)\s+(ist|lautet)\s*:'
+      - '\bdie\s+wahrheit\s+ist\s*:'
+      - '\b(das\s+problem|der\s+haken|das\s+ergebnis|die\s+lösung|der\s+grund)\s*\?'
+      - '\b(und\s+)?genau\s+(hier|da|darin)\s+liegt\s+(der|die|das)\b'
+      - '\bhier\s+kommt\s+der\s+(clou|haken|trick)\b'
+      - '\bund\s+das\s+beste\s*(daran)?\s*\?'
+
+  - id: TX-04
+    schwere: W
+    bereich: text
+    sprache: en
+    muster:
+      - '\bhere.?s\s+the\s+(thing|kicker|catch|truth)\b'
+      - '\bthe\s+(real|truth|bottom\s+line)\s*(question|problem)?\s*(is)?\s*:'
+
+  - id: TX-05
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - spielt eine entscheidende rolle
+      - spielt eine zentrale rolle
+      - spielt eine wichtige rolle
+      - spielt eine wesentliche rolle
+      - von zentraler bedeutung
+      - von entscheidender bedeutung
+      - von großer bedeutung
+      - unterstreicht die bedeutung
+      - unterstreicht die wichtigkeit
+      - eine weitere dimension
+      - ein zeugnis für
+      - ist ein zeugnis
+      - nicht zu unterschätzen
+      - ein eindrucksvolles beispiel
+      - prägt nachhaltig
+
+  - id: TX-05
+    schwere: W
+    bereich: text
+    sprache: en
+    phrasen:
+      - plays a pivotal role
+      - plays a crucial role
+      - plays a vital role
+      - is a testament to
+      - stands as a testament
+      - serves as a reminder
+      - underscores the importance
+      - highlights the importance
+      - reflects broader
+      - evolving landscape
+      - ever-evolving landscape
+      - indelible mark
+      - deeply rooted
+      - setting the stage for
+      - key turning point
+
+  - id: TX-06
+    schwere: W
+    bereich: text
+    sprache: de
+    muster:
+      - ',\s*was\s+(zeigt|verdeutlicht|unterstreicht|belegt|beweist)\b'
+      - '\bwodurch\s+[^.!?]{0,60}\s(gefördert|gestärkt|ermöglicht|verbessert)\s+wird\b'
+      - '\bund\s+(fördert|stärkt|unterstreicht|zeigt)\s+(damit|so)\b'
+
+  - id: TX-06
+    schwere: W
+    bereich: text
+    sprache: en
+    muster:
+      - ',\s*(highlighting|underscoring|emphasizing|showcasing|reflecting|fostering|ensuring|symbolizing)\b'
+
+  - id: TX-07
+    schwere: H
+    bereich: text
+    sprache: de
+    phrasen:
+      - dient als
+      - fungiert als
+      - zeichnet sich dadurch aus
+      - verfügt über
+    muster:
+      - '\bstellt\s+[^.!?]{1,40}\s+dar\b'
+
+  - id: TX-07
+    schwere: H
+    bereich: text
+    sprache: en
+    phrasen:
+      - serves as
+      - stands as
+      - boasts a
+      - functions as
+
+  - id: TX-08
+    schwere: H
+    bereich: text
+    sprache: alle
+    muster:
+      # Drei Sätze in Folge mit je höchstens vier Wörtern (Stakkato)
+      - '(?:(?:^|(?<=[.!?:])\s+)(?:[^\s.!?:]+\s+){0,3}[^\s.!?:]+[.!?]){3}'
+    hinweis: Heuristik. Ein Mensch prüft, ob die Fragmente Dauerstilmittel sind.
+
+  - id: TX-09
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - zusammenfassend lässt sich sagen
+      - zusammenfassend lässt sich festhalten
+      - abschließend lässt sich sagen
+      - abschließend lässt sich festhalten
+      - am ende des tages
+      - alles in allem
+      - im großen und ganzen
+      - unterm strich
+    muster:
+      - '^\s*fazit\s*:'
+
+  - id: TX-09
+    schwere: W
+    bereich: text
+    sprache: en
+    phrasen:
+      - in conclusion
+      - in summary
+      - at the end of the day
+      - all in all
+
+  # ───────────────────────── Text: Wortschatz ─────────────────────────
+
+  - id: TX-12
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - grundsätzlich gilt
+      - es ist wichtig zu beachten
+      - es ist wichtig zu betonen
+      - es gilt zu beachten
+      - darüber hinaus
+      - ein weiterer aspekt
+      - ein weiterer wichtiger aspekt
+      - vor diesem hintergrund
+      - in diesem zusammenhang
+      - nicht zuletzt
+      - im kern
+      - im kern der sache
+      - es lohnt sich
+      - letztendlich hängt es davon ab
+      - in der heutigen schnelllebigen welt
+      - in der heutigen zeit
+      - in einer welt, in der
+      - aufs nächste level
+      - auf das nächste level
+      - auf ein neues level
+      - gamechanger
+      - game changer
+      - eine vielzahl von
+      - eine breite palette
+      - maßgeblich
+      - essenziell
+      - essentiell
+      - nahtlos
+      - ganzheitlich
+      - transformativ
+      - in anbetracht dessen
+      - angesichts dieser überlegungen
+      - es lässt sich nicht leugnen
+      - es versteht sich von selbst
+      - wie bereits erwähnt
+      - mit anderen worten
+      - um es auf den punkt zu bringen
+      - betrachten wir zunächst
+      - werfen wir einen blick
+      - lass uns eintauchen
+      - tauchen wir ein
+      - am puls der zeit
+      - in den startlöchern
+    hinweis: Streichen und prüfen, ob der Satz ohne Floskel stärker ist.
+
+  - id: TX-13
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - deine reise
+      - ihre reise
+      - auf deiner reise
+      - potenzial entfalten
+      - dein volles potenzial
+      - ihr volles potenzial
+      - mindset
+      - komfortzone
+      - über dich hinauswachsen
+      - über sich hinauswachsen
+      - die beste version deiner selbst
+      - die beste version ihrer selbst
+      - die beste version von dir
+      - klarheit gewinnen
+      - ins tun kommen
+      - herzensprojekt
+      - in deine kraft kommen
+      - manifestieren
+      - level up
+    hinweis: Beschreiben, was die Person konkret tut oder erlebt.
+
+  - id: TX-14
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - leuchtturm in der dunkelheit
+      - wie ein leuchtturm
+      - saat der hoffnung
+      - kaleidoskop
+      - mosaik aus
+      - wandteppich
+      - symphonie des
+      - brücken bauen
+      - auf den wellen der veränderung
+      - wie ein phönix aus der asche
+      - im meer der möglichkeiten
+      - in einem meer von
+      - das gewebe der zeit
+      - die leinwand des lebens
+      - der tanz des lebens
+      - die melodie des lebens
+      - ein feuerwerk an
+      - eine oase
+      - im labyrinth der
+      - den horizont erweitern
+
+  - id: TX-15
+    schwere: W
+    bereich: text
+    sprache: en
+    phrasen:
+      - delve
+      - tapestry
+      - testament
+      - pivotal
+      - crucial
+      - intricate
+      - foster
+      - fostering
+      - leverage
+      - multifaceted
+      - showcase
+      - showcasing
+      - underscore
+      - vibrant
+      - seamless
+      - seamlessly
+      - robust
+      - unlock
+      - empower
+      - elevate
+      - navigate the complexities
+      - in today's fast-paced world
+      - realm
+      - embark
+      - nestled
+      - boasts
+
+  - id: TX-15
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - eintauchen in
+      - tauche ein
+      - navigieren durch
+      - freischalten
+      - befähigen
+    hinweis: Lehnübersetzungen englischer KI-Wörter.
+
+  - id: TX-16
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - revolutionär
+      - revolutioniert
+      - bahnbrechend
+      - einzigartig
+      - das geheimnis
+      - das ultimative
+      - die ultimative
+      - der ultimative
+      - endlich
+      - in nur
+      - garantiert
+      - unglaublich
+      - lebensverändernd
+    hinweis: Prüfen, ob das Wort sachlich stimmt. "endlich" und "einzigartig" sind oft Falsch-Treffer.
+
+  - id: TX-17
+    schwere: H
+    bereich: text
+    sprache: de
+    phrasen:
+      - in vielen fällen
+      - je nach kontext
+      - nicht zwangsläufig
+      - unter umständen
+      - gewissermaßen
+      - in gewisser weise
+      - tendenziell
+    hinweis: Einzeln harmlos. Häufung zählt.
+
+  - id: TX-18
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - studien zeigen
+      - studien belegen
+      - studien haben gezeigt
+      - eine studie zeigt
+      - forschung zeigt
+      - die forschung zeigt
+      - forschungen haben ergeben
+      - wissenschaftlich bewiesen
+      - wissenschaftlich belegt
+      - experten sagen
+      - experten sind sich einig
+      - laut experten
+      - die neurowissenschaft
+      - psychologen sagen
+      - es ist allgemein anerkannt
+      - man weiß heute
+    hinweis: Nur erlaubt, wenn die Quelle genannt und in der Quellenliste belegt ist (IN-02).
+
+  - id: TX-18
+    schwere: KO
+    bereich: text
+    sprache: en
+    phrasen:
+      - studies show
+      - research shows
+      - experts say
+      - experts agree
+      - science says
+      - scientifically proven
+
+  # ───────────────────────── Text: Formatierung ─────────────────────────
+
+  - id: TX-19
+    schwere: W
+    bereich: text
+    sprache: de
+    muster:
+      - '—'
+    hinweis: Englischer Geviertstrich. Im Deutschen Halbgeviertstrich mit Leerzeichen, sparsam.
+
+  - id: TX-20
+    schwere: KO
+    bereich: text
+    sprache: alle
+    muster:
+      - '[\U0001F300-\U0001FAFF☀-➿⭐⭕←-⇿⤴⤵]'
+    hinweis: Emoji und Pfeilsymbole in Ausgabetext.
+
+  - id: TX-21
+    schwere: KO
+    bereich: text
+    sprache: alle
+    muster:
+      - '\*\*[^*\n]+\*\*'
+      - '^\s*#{1,6}\s'
+      - '^\s*[-*•]\s*[^:\n]{1,30}:\s'
+    hinweis: Gilt für fertige Ausgabetexte (Posts, Folien), nicht für Arbeitsdokumente.
+
+  - id: TX-22
+    schwere: KO
+    bereich: text
+    sprache: alle
+    muster:
+      # Fünf oder mehr einzeilige Absätze in Folge
+      - '(?:^[^\n]{1,120}\n\s*\n){5,}'
+    hinweis: Heuristik für Broetry in Posttexten.
+
+  - id: TX-23
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - niemand spricht darüber
+      - niemand redet darüber
+      - keiner spricht darüber
+      - die meisten machen
+      - die meisten menschen machen
+      - unpopuläre meinung
+      - lies das, bevor
+      - hier ist der grund
+      - das hat mein leben verändert
+      - das wird dein leben verändern
+      - hör auf zu scrollen
+      - nicht weiterscrollen
+      - das musst du wissen
+      - ich war schockiert
+
+  - id: TX-23
+    schwere: KO
+    bereich: text
+    sprache: en
+    phrasen:
+      - nobody talks about
+      - no one talks about
+      - here's why
+      - unpopular opinion
+      - this changed my life
+      - read this before
+      - most people get this wrong
+      - stop scrolling
+
+  - id: TX-24
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - gerne!
+      - ich hoffe, das hilft
+      - ich hoffe, dies hilft
+      - hier ist ein entwurf
+      - hier ist eine
+      - möchtest du, dass ich
+      - möchten sie, dass ich
+      - lass mich wissen, ob
+      - als ki
+      - als sprachmodell
+      - lorem ipsum
+    muster:
+      - '\[(name|vorname|datum|ort|link|url|einfügen|platzhalter|thema|zahl)[^\]]*\]'
+      - '\bXX+\b'
+      - '\b20\d\d-XX-XX\b'
+
+  - id: TX-24
+    schwere: KO
+    bereich: text
+    sprache: en
+    phrasen:
+      - i hope this helps
+      - certainly!
+      - as an ai language model
+      - as of my last knowledge update
+      - let me know if you
+
+  - id: TX-25
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - wir freuen uns sehr
+      - wir freuen uns riesig
+      - wir sind begeistert
+      - wir sind stolz, ihnen
+      - tauche ein in
+      - tauchen sie ein
+      - lass dich inspirieren
+      - lassen sie sich inspirieren
+      - entdecke die welt
+
+  - id: TX-26
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - lass es mich in den kommentaren wissen
+      - schreib es in die kommentare
+      - schreibt es in die kommentare
+      - folge mir für mehr
+      - folge für mehr
+      - teile das mit jemandem
+      - teile diesen beitrag
+      - speichere diesen post
+      - speichere dir diesen beitrag
+      - like und teile
+
+  - id: TX-29
+    schwere: KO
+    bereich: text
+    sprache: de
+    hinweis: >
+      Logikprüfung im Checker, keine einfache Phrase. Zählt du-Formen
+      (du, dich, dir, dein*) und Sie-Formen (Sie, Ihnen, Ihr* in Großschreibung
+      außerhalb des Satzanfangs). Kommen beide vor, ist das ein Treffer.
+
+  # ───────────────────────── Text: Inhalt ─────────────────────────
+
+  - id: IN-03
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - dopamin-kick
+      - dopaminkick
+      - dopamin-hit
+      - linke gehirnhälfte
+      - rechte gehirnhälfte
+      - 10 prozent des gehirns
+      - 10 prozent unseres gehirns
+      - zehn prozent unseres gehirns
+      - 21 tage
+      - lerntyp
+      - lerntypen
+      - 7-38-55
+      - amygdala-hijack
+      - reptiliengehirn
+      - echsengehirn
+    hinweis: Neuromythen. "21 tage" nur bei Gewohnheitsbehauptungen ein Verstoß.
+
+  - id: IN-04
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - du musst es nur wollen
+      - sie müssen es nur wollen
+      - keine ausreden
+      - ausreden
+      - mindset ist alles
+      - alles ist möglich
+      - erfolg ist eine entscheidung
+      - raus aus der komfortzone
+      - positiv denken
+      - glaub an dich
+      - wenn du es dir vorstellen kannst
+      - du hast es selbst in der hand
+    hinweis: Macht strukturelle Hindernisse zur Willensfrage.
+
+  - id: IN-05
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - heilen
+      - heilung
+      - trauma lösen
+      - trauma auflösen
+      - blockaden lösen
+      - blockaden auflösen
+      - in 7 tagen
+      - in sieben tagen
+      - für immer
+      - therapie
+      - diagnose
+    hinweis: >
+      "therapie" und "diagnose" sind erlaubt, wenn wir sie abgrenzen
+      ("das ersetzt keine Therapie"). Dann als "geprüft, kein Verstoß" vermerken.
+
+  - id: IN-06
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - der weg ist das ziel
+      - jede reise beginnt mit einem ersten schritt
+      - jede reise beginnt mit dem ersten schritt
+      - du bist genug
+      - gib niemals auf
+      - alles passiert aus einem grund
+      - das leben ist zu kurz
+      - wo ein wille ist
+      - glaube an dich selbst
+
+  - id: IN-08
+    schwere: W
+    bereich: text
+    sprache: de
+    phrasen:
+      - beide ansätze haben ihre vor- und nachteile
+      - beides hat vor- und nachteile
+      - es gibt kein richtig oder falsch
+      - das muss jeder für sich entscheiden
+      - letztlich hängt es von
+      - die beste lösung hängt von
+
+  - id: FO-01
+    schwere: KO
+    bereich: text
+    sprache: de
+    phrasen:
+      - stopp
+      - nicht wegklicken
+      - bis zum ende schauen
+      - warte bis zum ende
+    hinweis: Nur in Hooks und Titeln von Social-Inhalten relevant.
+
+  # ───────────────────────── Code: Token-Linter ─────────────────────────
+
+  - id: VD-01
+    schwere: W
+    bereich: code
+    sprache: alle
+    muster:
+      - '\b(Inter|Roboto|Arial|Helvetica|Open\s+Sans|Montserrat|Poppins|system-ui|-apple-system|Segoe\s+UI)\b'
+    hinweis: Nur erlaubt, wenn im Markenhandbuch bewusst gewählt. Schriften nur über Tokens.
+
+  - id: VD-02
+    schwere: KO
+    bereich: code
+    sprache: alle
+    muster:
+      - 'background-clip\s*:\s*text'
+      - 'WebkitBackgroundClip'
+      - 'text-shadow\s*:'
+      - 'textShadow'
+      - '-webkit-text-stroke'
+      - 'WebkitTextStroke'
+
+  - id: VD-06
+    schwere: KO
+    bereich: code
+    sprache: alle
+    muster:
+      - '#667eea'
+      - '#764ba2'
+      - '#00d4ff'
+      - '#7c3aed'
+      - '\b(purple|violet|indigo)-[4-7]00\b'
+
+  - id: VD-20
+    schwere: W
+    bereich: code
+    sprache: alle
+    muster:
+      - '\bFraunces\b'
+      - '#(F4F1EA|D97757)\b'
+    hinweis: Ausweich-Look „warm editorial“. Die Farbwerte stammen aus den Quellen. Nahe Farbwerte findet erst ein Farbabstand-Test, die Schriftwahl prüft ein Mensch.
+
+  - id: VD-08
+    schwere: W
+    bereich: code
+    sprache: alle
+    muster:
+      - '#(000000|000|ffffff|fff)\b'
+      - '\b(black|white)\b(?=\s*[;,"''])'
+    hinweis: Farben nur über Marken-Tokens. Gilt nicht für die Token-Datei selbst.
+
+  - id: VD-15
+    schwere: KO
+    bereich: code
+    sprache: alle
+    muster:
+      - 'backdrop-filter'
+      - 'backdropFilter'
+      - 'conic-gradient'
+      - 'box-shadow\s*:\s*0\s+0\s+\d{2,}px'
+
+  - id: BW-01
+    schwere: KO
+    bereich: code
+    sprache: alle
+    muster:
+      - 'Easing\.linear'
+      - 'easing\s*:\s*[''"]?linear'
+      - 'transition\s*:\s*all'
+      - 'ease-in-out'
+      - 'Easing\.(ease|inOut)\b'
+      - '(animation|transition)(-timing-function)?\s*:[^;{}]*\b(linear|ease|ease-in|ease-out|step-start|step-end)\b'
+      - 'ease\s*:\s*[''"](none|linear|power[0-4]|sine|expo|circ|back|elastic|bounce)'
+    hinweis: Bewegung nur über benannte Kurven der Bewegungssprache (als CSS-Variable oder registrierter Kurvenname). Erfasst auch CSS-Schlüsselwörter und die eingebauten GSAP-Kurven.
+
+  - id: BW-04
+    schwere: KO
+    bereich: code
+    sprache: alle
+    muster:
+      - 'animate-(bounce|pulse|spin|ping)'
+      - 'infinite'
+    hinweis: Endlosschleifen nur für das festgelegte Grundleben von Figuren.
