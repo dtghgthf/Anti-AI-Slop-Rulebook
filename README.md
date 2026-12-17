@@ -85,3 +85,7 @@ Jede Regel ist gleich aufgebaut: **ID und Name**, **Schweregrad**, **Muster** (w
 | 2026-12-06 | 1.2 | Bannliste BW-01 erfasst CSS-Kurven-Schlüsselwörter und eingebaute GSAP-Kurven |
 | 2026-12-07 | 1.3 | Neue Regel VD-20 (Ausweich-Look „warm editorial“), VD-01, VD-13 und BW-03 geschärft, Bannliste VD-20, Abschnitt zu Technikproben in 09 |
 | 2026-12-17 | 1.4 | Erste öffentliche Fassung: projektinterne Verweise entfernt, Beispiele in 01 und 02 neutral gefasst, Bannliste VD-20 auf belegte Farbwerte gekürzt |
+
+## Lizenz
+
+Das Rulebook steht unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Du darfst es nutzen, verändern und weitergeben, auch kommerziell. Nenne dabei „Anti-AI-Slop-Rulebook“ von [dtghgthf](https://github.com/dtghgthf/Anti-AI-Slop-Rulebook) als Quelle, verlinke die Lizenz und kennzeichne Änderungen.
